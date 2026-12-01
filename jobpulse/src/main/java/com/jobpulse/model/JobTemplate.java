@@ -1,6 +1,6 @@
 package com.jobpulse.model;
 
-import com.jobpulse.dto.request.JobRequestDTO.JobType;
+import com.jobpulse.model.JobType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;

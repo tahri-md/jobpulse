@@ -1,6 +1,6 @@
 package com.jobpulse.annotation;
 
-import com.jobpulse.dto.request.JobRequestDTO.JobType;
+import com.jobpulse.model.JobType;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;

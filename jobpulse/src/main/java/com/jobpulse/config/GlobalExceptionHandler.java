@@ -1,6 +1,6 @@
 package com.jobpulse.config;
 
-import com.jobpulse.dto.others.JobFailureReason;
+import com.jobpulse.model.JobFailureReason;
 import com.jobpulse.exception.BadRequestException;
 import com.jobpulse.exception.JobExecutionException;
 import com.jobpulse.exception.ResourceNotFoundException;

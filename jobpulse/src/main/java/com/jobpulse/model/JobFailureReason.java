@@ -1,4 +1,4 @@
-package com.jobpulse.dto.others;
+package com.jobpulse.model;
 
 public enum JobFailureReason {
   NETWORK_ERROR,

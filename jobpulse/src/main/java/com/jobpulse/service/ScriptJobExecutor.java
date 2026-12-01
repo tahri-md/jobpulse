@@ -1,10 +1,11 @@
 package com.jobpulse.service;
 
+import com.jobpulse.model.JobType;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jobpulse.annotation.ExecutorType;
-import com.jobpulse.dto.others.JobFailureReason;
-import com.jobpulse.dto.request.JobRequestDTO;
+import com.jobpulse.model.JobFailureReason;
 import com.jobpulse.exception.NonRetryableJobException;
 import com.jobpulse.exception.RetryableJobException;
 import com.jobpulse.model.Job;
@@ -17,7 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 @Component
-@ExecutorType(JobRequestDTO.JobType.SCRIPT)
+@ExecutorType(JobType.SCRIPT)
 @Slf4j
 @RequiredArgsConstructor
 public class ScriptJobExecutor implements JobExecutor {

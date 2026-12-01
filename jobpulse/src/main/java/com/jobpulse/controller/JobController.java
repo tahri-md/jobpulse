@@ -29,7 +29,7 @@ public class JobController {
 
   @PostMapping("/full")
   @PreAuthorize(
-      "hasRole('ADMIN') or #request.jobType != T(com.jobpulse.dto.request.JobRequestDTO.JobType).SCRIPT")
+      "hasRole('ADMIN') or #request.jobType != T(com.jobpulse.model.JobType).SCRIPT")
   public ResponseEntity<JobResponse> createJobFull(
       @RequestBody JobRequestDTO request, @AuthenticationPrincipal UUID userId) {
     log.info("Creating full job: {} for user: {}", request.getName(), userId);

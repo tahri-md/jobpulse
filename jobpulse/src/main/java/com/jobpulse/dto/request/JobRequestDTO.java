@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import com.jobpulse.model.JobType;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -37,12 +38,4 @@ public class JobRequestDTO {
   @Builder.Default
   private int maxRetries = 3;
 
-  public enum JobType {
-    EMAIL,
-    HTTP_CALL,
-    DATA_CLEANUP,
-    REPORT_GENERATION,
-    SCRIPT,
-    LOG
-  }
 }

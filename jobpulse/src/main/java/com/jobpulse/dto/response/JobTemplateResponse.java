@@ -1,6 +1,6 @@
 package com.jobpulse.dto.response;
 
-import com.jobpulse.dto.request.JobRequestDTO.JobType;
+import com.jobpulse.model.JobType;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

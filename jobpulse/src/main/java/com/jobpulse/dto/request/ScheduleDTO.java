@@ -1,6 +1,8 @@
 package com.jobpulse.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.jobpulse.model.Frequency;
+import com.jobpulse.model.ScheduleType;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
@@ -30,15 +32,4 @@ public class ScheduleDTO {
   // Only for CRON
   private String cronExpression;
 
-  public enum ScheduleType {
-    ONE_TIME,
-    RECURRING,
-    CRON
-  }
-
-  public enum Frequency {
-    MINUTES,
-    HOURS,
-    DAYS
-  }
 }

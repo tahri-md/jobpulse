@@ -1,6 +1,6 @@
 package com.jobpulse.service;
 
-import com.jobpulse.dto.others.JobFailureReason;
+import com.jobpulse.model.JobFailureReason;
 import java.util.Map;
 import org.springframework.stereotype.Component;
 

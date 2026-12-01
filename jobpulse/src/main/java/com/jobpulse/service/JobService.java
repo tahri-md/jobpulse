@@ -1,9 +1,9 @@
 package com.jobpulse.service;
 
-import com.jobpulse.dto.others.JobFailureReason;
 import com.jobpulse.dto.request.JobRequestDTO;
+import com.jobpulse.model.JobFailureReason;
 import com.jobpulse.dto.request.ScheduleDTO;
-import com.jobpulse.dto.request.ScheduleDTO.ScheduleType;
+import com.jobpulse.model.ScheduleType;
 import com.jobpulse.dto.response.DeadLetterJobResponse;
 import com.jobpulse.dto.response.JobHistoryResponse;
 import com.jobpulse.dto.response.JobResponse;

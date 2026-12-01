@@ -1,6 +1,6 @@
 package com.jobpulse.exception;
 
-import com.jobpulse.dto.others.JobFailureReason;
+import com.jobpulse.model.JobFailureReason;
 
 public class NonRetryableJobException extends JobExecutionException {
 

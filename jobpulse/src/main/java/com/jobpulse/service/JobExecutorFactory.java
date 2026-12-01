@@ -1,7 +1,7 @@
 package com.jobpulse.service;
 
 import com.jobpulse.annotation.ExecutorType;
-import com.jobpulse.dto.request.JobRequestDTO.JobType;
+import com.jobpulse.model.JobType;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
