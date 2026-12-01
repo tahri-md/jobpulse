@@ -1,0 +1,90 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: jobpulse
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:jobpulse}}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:amine}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:amine}}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      minimum-idle: ${DB_POOL_MIN_IDLE:5}
+  jpa:
+    hibernate:
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: ${SPRING_FLYWAY_ENABLED:false}
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:${REDIS_HOST:localhost}}
+      port: ${SPRING_DATA_REDIS_PORT:${REDIS_PORT:6379}}
+      password: ${SPRING_DATA_REDIS_PASSWORD:${REDIS_PASSWORD:}}
+  quartz:
+    job-store-type: memory
+  mail:
+    host: ${SPRING_MAIL_HOST:${MAIL_HOST:smtp.gmail.com}}
+    port: ${SPRING_MAIL_PORT:${MAIL_PORT:587}}
+    username: ${SPRING_MAIL_USERNAME:${MAIL_USERNAME:}}
+    password: ${SPRING_MAIL_PASSWORD:${MAIL_PASSWORD:}}
+    properties:
+      mail:
+        smtp:
+          auth: ${SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH:${MAIL_SMTP_AUTH:true}}
+          starttls:
+            enable: ${SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE:${MAIL_SMTP_STARTTLS:true}}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    mail:
+      enabled: false
+
+jwt:
+  secret: ${JWT_SECRET:change-me-change-me-change-me-change-me-change-me-change-me-change-me}
+  access-token-expiration: ${JWT_ACCESS_TOKEN_EXPIRATION:${JWT_EXPIRATION:3600000}}
+  refresh-token-expiration: ${JWT_REFRESH_TOKEN_EXPIRATION:604800000}
+  issuer: ${JWT_ISSUER:jobpulse}
+  audience: ${JWT_AUDIENCE:jobpulse-users}
+
+app:
+  frontend-url: ${APP_FRONTEND_URL:http://localhost:4200}
+
+auth:
+  email:
+    verification-expiry-hours: ${AUTH_EMAIL_VERIFICATION_EXPIRY_HOURS:24}
+    password-reset-expiry-hours: ${AUTH_EMAIL_PASSWORD_RESET_EXPIRY_HOURS:1}
+  password:
+    min-length: ${AUTH_PASSWORD_MIN_LENGTH:12}
+    require-special-chars: ${AUTH_PASSWORD_REQUIRE_SPECIAL_CHARS:true}
+    require-numbers: ${AUTH_PASSWORD_REQUIRE_NUMBERS:true}
+    require-uppercase: ${AUTH_PASSWORD_REQUIRE_UPPERCASE:true}
+
+oauth:
+  google:
+    client-id: ${OAUTH_GOOGLE_CLIENT_ID:${GOOGLE_CLIENT_ID:}}
+    client-secret: ${OAUTH_GOOGLE_CLIENT_SECRET:${GOOGLE_CLIENT_SECRET:}}
+    redirect-uri: ${OAUTH_GOOGLE_REDIRECT_URI:${GOOGLE_REDIRECT_URI:http://localhost:4200/google/callback}}
+  github:
+    client-id: ${OAUTH_GITHUB_CLIENT_ID:${GITHUB_CLIENT_ID:}}
+    client-secret: ${OAUTH_GITHUB_CLIENT_SECRET:${GITHUB_CLIENT_SECRET:}}
+
+gmail:
+  oauth:
+    client-id: ${GMAIL_OAUTH_CLIENT_ID:}
+    client-secret: ${GMAIL_OAUTH_CLIENT_SECRET:}
+    redirect-uri: ${GMAIL_OAUTH_REDIRECT_URI:http://localhost:4200/gmail/callback}
+    token-encryption-key: ${GMAIL_OAUTH_TOKEN_ENCRYPTION_KEY:${GMAIL_TOKEN_ENCRYPTION_KEY:change-me-change-me-change-me-change-me-change-me-change-me}}
