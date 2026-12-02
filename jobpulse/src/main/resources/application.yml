@@ -28,6 +28,17 @@ spring:
       password: ${SPRING_DATA_REDIS_PASSWORD:${REDIS_PASSWORD:}}
   quartz:
     job-store-type: memory
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:${RABBITMQ_HOST:localhost}}
+    port: ${SPRING_RABBITMQ_PORT:${RABBITMQ_PORT:5672}}
+    username: ${SPRING_RABBITMQ_USERNAME:${RABBITMQ_USER:guest}}
+    password: ${SPRING_RABBITMQ_PASSWORD:${RABBITMQ_PASSWORD:guest}}
+    listener:
+      simple:
+        concurrency: ${JOB_WORKER_CONCURRENCY:4}
+        max-concurrency: ${JOB_WORKER_MAX_CONCURRENCY:8}
+        prefetch: ${JOB_WORKER_PREFETCH:1}
+        default-requeue-rejected: false
   mail:
     host: ${SPRING_MAIL_HOST:${MAIL_HOST:smtp.gmail.com}}
     port: ${SPRING_MAIL_PORT:${MAIL_PORT:587}}

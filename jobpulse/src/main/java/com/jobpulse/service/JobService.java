@@ -1,9 +1,8 @@
 package com.jobpulse.service;
 
+import com.jobpulse.dto.message.JobDispatchMessage;
 import com.jobpulse.dto.request.JobRequestDTO;
-import com.jobpulse.model.JobFailureReason;
 import com.jobpulse.dto.request.ScheduleDTO;
-import com.jobpulse.model.ScheduleType;
 import com.jobpulse.dto.response.DeadLetterJobResponse;
 import com.jobpulse.dto.response.JobHistoryResponse;
 import com.jobpulse.dto.response.JobResponse;
@@ -14,6 +13,8 @@ import com.jobpulse.exception.ResourceNotFoundException;
 import com.jobpulse.model.DeadLetterJob;
 import com.jobpulse.model.Job;
 import com.jobpulse.model.JobHistory;
+import com.jobpulse.model.JobFailureReason;
+import com.jobpulse.model.ScheduleType;
 import com.jobpulse.model.Status;
 import com.jobpulse.model.User;
 import com.jobpulse.repository.DeadLetterJobRepository;
@@ -24,12 +25,11 @@ import com.jobpulse.util.CronExpressionUtil;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Slf4j
@@ -38,11 +38,11 @@ public class JobService {
 
   private final JobRepository jobRepository;
   private final UserRepository userRepository;
-  private final RedisTemplate<String, String> redisTemplate;
   private final JobExecutorFactory executorFactory;
   private final DeadLetterJobRepository deadLetterJobRepository;
   private final JobHistoryRepository jobHistoryRepository;
   private final RetryPolicy retryPolicy;
+  private final JobDispatchPublisher jobDispatchPublisher;
 
   private User resolveUser(UUID userId) {
     return userRepository
@@ -115,31 +115,50 @@ public class JobService {
   }
 
   @Scheduled(fixedRate = 10000)
-  public void runDueJobs() throws Exception {
+  public void runDueJobs() {
     log.debug("Checking for due jobs...");
     LocalDateTime now = LocalDateTime.now();
     List<Job> dueJobs = jobRepository.findDueJobs(now);
-    log.info("Found {} due jobs to execute", dueJobs.size());
+    log.info("Found {} due jobs to dispatch", dueJobs.size());
 
     for (Job job : dueJobs) {
-      if (acquireLock(job)) {
-        try {
-          log.info("Executing job: {} (ID: {})", job.getName(), job.getId());
-          executeJob(job);
-        } catch (Exception e) {
-          log.error(
-              "Error executing job {} (ID: {}): {}", job.getName(), job.getId(), e.getMessage(), e);
-        } finally {
-          releaseLock(job);
-          jobRepository.save(job);
-        }
-      } else {
-        log.debug("Could not acquire lock for job: {} (ID: {})", job.getName(), job.getId());
+      try {
+        job.setStatus(Status.QUEUED);
+        jobRepository.save(job);
+        jobDispatchPublisher.publish(
+            JobDispatchMessage.builder()
+                .jobId(job.getId())
+                .dispatchId(UUID.randomUUID().toString())
+                .scheduledAt(now)
+                .build());
+      } catch (Exception e) {
+        log.error("Failed to dispatch job {} (ID: {}): {}", job.getName(), job.getId(), e.getMessage(), e);
+        job.setStatus(Status.PENDING);
+        jobRepository.save(job);
       }
     }
   }
 
-  private void executeJob(Job job) throws Exception {
+  @Transactional
+  public void executeDispatchedJob(long jobId) {
+    Job job =
+        jobRepository
+            .findById(jobId)
+            .orElseThrow(() -> new ResourceNotFoundException("Job not found with ID: " + jobId));
+
+    if (job.getStatus() == Status.PAUSED
+        || job.getStatus() == Status.FAILED
+        || job.getStatus() == Status.RUNNING
+        || job.getStatus() == Status.SUCCESS) {
+      log.debug("Skipping execution for job {} in status {}", jobId, job.getStatus());
+      return;
+    }
+
+    executeJob(job);
+    jobRepository.save(job);
+  }
+
+  private void executeJob(Job job) {
     try {
       job.setStatus(Status.RUNNING);
       log.info("Starting execution of job: {} (ID: {})", job.getName(), job.getId());
@@ -213,23 +232,14 @@ public class JobService {
     }
   }
 
-  private boolean acquireLock(Job job) {
-    String key = "job-lock:" + job.getId();
-    Boolean locked = redisTemplate.opsForValue().setIfAbsent(key, "LOCKED", 5, TimeUnit.MINUTES);
-    return locked != null && locked;
-  }
-
-  private void releaseLock(Job job) {
-    redisTemplate.delete("job-lock:" + job.getId());
-  }
-
   private void moveToDeadLetter(Job job) {
     jobRepository.save(job);
     deadLetterJobRepository.save(
         DeadLetterJob.builder()
             .job(job)
-            .lastError(job.getLastError())
-            .failedAt(LocalDateTime.now())
+            .reason(job.getLastError())
+            .error(job.getLastError())
+            .failedAt(java.time.Instant.now())
             .build());
     log.info("Job moved to dead letter queue: {} (ID: {})", job.getName(), job.getId());
   }
@@ -324,8 +334,8 @@ public class JobService {
                     .jobName(dlj.getJob().getName())
                     .jobType(
                         dlj.getJob().getJobType() != null ? dlj.getJob().getJobType().name() : null)
-                    .lastError(dlj.getLastError())
-                    .failedAt(dlj.getFailedAt())
+                    .lastError(dlj.getError() != null ? dlj.getError() : dlj.getReason())
+                    .failedAt(dlj.getFailedAt() != null ? java.time.LocalDateTime.ofInstant(dlj.getFailedAt(), java.time.ZoneId.systemDefault()) : null)
                     .retryCount(dlj.getJob().getRetryCount())
                     .maxRetries(dlj.getJob().getMaxRetries())
                     .build())
